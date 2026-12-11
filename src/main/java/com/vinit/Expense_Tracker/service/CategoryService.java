@@ -2,9 +2,11 @@ package com.vinit.Expense_Tracker.service;
 
 import com.vinit.Expense_Tracker.model.Category;
 import com.vinit.Expense_Tracker.repository.CategoryRepo;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Service
 public class CategoryService {
 
     CategoryRepo categoryRepo;

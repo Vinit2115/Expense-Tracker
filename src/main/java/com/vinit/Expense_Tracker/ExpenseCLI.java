@@ -5,6 +5,8 @@ import com.vinit.Expense_Tracker.controller.ExpenseController;
 import com.vinit.Expense_Tracker.model.Category;
 import com.vinit.Expense_Tracker.model.Expense;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -13,18 +15,22 @@ import java.util.List;
 import java.util.Scanner;
 
 @Component
-public class ExpenseCLI implements CommandLineRunner {
-
+public class ExpenseCLI implements CommandLineRunner
+{
     private final ExpenseController expenseController;
     private final CategoryController categoryController;
+    private final ConfigurableApplicationContext context;
 
-    public ExpenseCLI(ExpenseController expenseController, CategoryController categoryController) {
+    public ExpenseCLI(ExpenseController expenseController, CategoryController categoryController, ConfigurableApplicationContext context)
+    {
         this.expenseController = expenseController;
         this.categoryController = categoryController;
+        this.context = context;
     }
 
 
-    private Category selectCategory(Scanner scanner) {
+    private Category selectCategory(Scanner scanner)
+    {
         List<Category> categories = categoryController.getAllCategories();
 
         System.out.println("===== SELECT CATEGORY=====");
@@ -33,7 +39,7 @@ public class ExpenseCLI implements CommandLineRunner {
             System.out.println((i + 1) + " " + categories.get(i).getName());
         }
 
-        System.out.println((categories.size() + 1) + "Create a custom Category?");
+        System.out.println((categories.size() + 1) + " Create a custom Category?");
 
         System.out.print("\nEnter your choice: ");
 
@@ -66,7 +72,8 @@ public class ExpenseCLI implements CommandLineRunner {
 
     }
 
-    private void addExpense(Scanner scanner) {
+    private void addExpense(Scanner scanner)
+    {
         System.out.println("\n===== ADD EXPENSE =====");
 
         scanner.nextLine();
@@ -83,7 +90,6 @@ public class ExpenseCLI implements CommandLineRunner {
             System.out.println("Category creation failed");
             return;
         }
-
 
         LocalDate date = LocalDate.now();
 
@@ -117,7 +123,7 @@ public class ExpenseCLI implements CommandLineRunner {
             Expense expenses = expense.get(i);
             System.out.println("\n" + (i + 1) + "." + expenses.getTitle() +
                     "\n Amount: " + expenses.getAmount() +
-                    "\n Category: " + expenses.getCategory() +
+                    "\n Category: " + expenses.getCategory().getName() +
                     "\n Date: " + expenses.getDate());
         }
 
@@ -194,6 +200,8 @@ public class ExpenseCLI implements CommandLineRunner {
 
                 case 4:
                     System.out.println("Exiting...");
+                    int exitCode= SpringApplication.exit(context);
+                    System.exit(exitCode);
                     return;
 
                 default:
