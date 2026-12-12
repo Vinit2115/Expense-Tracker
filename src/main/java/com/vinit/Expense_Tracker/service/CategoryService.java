@@ -2,19 +2,17 @@ package com.vinit.Expense_Tracker.service;
 
 import com.vinit.Expense_Tracker.model.Category;
 import com.vinit.Expense_Tracker.repository.CategoryRepo;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @Service
-public class CategoryService {
-
+@RequiredArgsConstructor
+public class CategoryService
+{
     CategoryRepo categoryRepo;
-
-    public CategoryService(CategoryRepo categoryRepo)
-    {
-        this.categoryRepo=categoryRepo;
-    }
 
     public List<Category> getAllCategories()
     {

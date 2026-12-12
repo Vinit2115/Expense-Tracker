@@ -1,8 +1,20 @@
 package com.vinit.Expense_Tracker.service;
 
-import org.springframework.stereotype.Component;
+import com.vinit.Expense_Tracker.model.User;
+import com.vinit.Expense_Tracker.repository.UserRepo;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
-public class UserService {
+@RequiredArgsConstructor
+public class UserService
+{
+        private final UserRepo userRepo;
+
+        public List<User> getAllUsers()
+        {
+            return userRepo.findAll();
+        }
 }

@@ -2,28 +2,24 @@ package com.vinit.Expense_Tracker.controller;
 
 import com.vinit.Expense_Tracker.model.Category;
 import com.vinit.Expense_Tracker.service.CategoryService;
-import org.springframework.stereotype.Component;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Component
+@RestController
+@RequiredArgsConstructor
 public class CategoryController
 {
+        private final CategoryService categoryService;
 
-    CategoryService categoryService;
-
-    public CategoryController(CategoryService categoryService)
-    {
-        this.categoryService= categoryService;
-    }
-
-    public List<Category> getAllCategories()
+        public List<Category> getAllCategories()
     {
         return categoryService.getAllCategories();
     }
 
-    public Category addCategory(Category category)
-    {
-       return categoryService.addCategory(category);
-    }
+        public Category addCategory(Category category)
+        {
+            return categoryService.addCategory(category);
+        }
 }

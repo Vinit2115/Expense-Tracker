@@ -1,6 +1,7 @@
 package com.vinit.Expense_Tracker.model;
 
-import jakarta.persistence.Entity;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -9,10 +10,15 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-public class User {
-
+public class User
+{
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String name;
-    private String password;
 
+    @Column(unique = true, nullable = false)
+    private String name;
+
+    @NotNull
+    private String password;
 }
