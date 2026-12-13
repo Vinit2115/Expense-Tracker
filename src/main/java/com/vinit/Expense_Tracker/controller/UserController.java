@@ -1,13 +1,15 @@
 package com.vinit.Expense_Tracker.controller;
 
 
+import com.vinit.Expense_Tracker.dto.SignInRequest;
+import com.vinit.Expense_Tracker.dto.SignInResponse;
+import com.vinit.Expense_Tracker.dto.SignUpRequest;
 import com.vinit.Expense_Tracker.model.User;
 import com.vinit.Expense_Tracker.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
@@ -21,5 +23,19 @@ public class UserController
         public List<User> getAllUsers()
         {
             return userService.getAllUsers();
+        }
+
+        @PostMapping("/signup")
+        public ResponseEntity<String> signUp(@Valid @RequestBody SignUpRequest signUpRequest)
+        {
+                userService.signUp(signUpRequest);
+                return ResponseEntity.ok("User registered successfully");
+        }
+
+        @PostMapping("/signin")
+        public ResponseEntity<SignInResponse> signIn(@Valid @RequestBody SignInRequest signInRequest)
+        {
+                SignInResponse signInResponse = userService.signIn(signInRequest);
+                return ResponseEntity.ok(signInResponse);
         }
 }
