@@ -1,4 +1,4 @@
-package com.vinit.Expense_Tracker.Configuration;
+package com.vinit.Expense_Tracker.configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

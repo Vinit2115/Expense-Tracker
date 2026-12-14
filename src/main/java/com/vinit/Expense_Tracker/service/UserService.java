@@ -3,6 +3,8 @@ package com.vinit.Expense_Tracker.service;
 import com.vinit.Expense_Tracker.dto.SignInRequest;
 import com.vinit.Expense_Tracker.dto.SignInResponse;
 import com.vinit.Expense_Tracker.dto.SignUpRequest;
+import com.vinit.Expense_Tracker.exception.InvalidCredentialsException;
+import com.vinit.Expense_Tracker.exception.UserAlreadyExistsException;
 import com.vinit.Expense_Tracker.model.User;
 import com.vinit.Expense_Tracker.repository.UserRepo;
 import lombok.RequiredArgsConstructor;
@@ -28,12 +30,12 @@ public class UserService
     {
         if(userRepo.existsByUserName(signUpRequest.getUserName()))
         {
-            throw new IllegalArgumentException("User already exists!");
+            throw new UserAlreadyExistsException("User already exists!");
         }
 
         if(userRepo.existsByEmail(signUpRequest.getEmail()))
         {
-            throw new IllegalArgumentException("User already exists with "+ signUpRequest.getEmail()+" mail id");
+            throw new UserAlreadyExistsException("User already exists with "+ signUpRequest.getEmail()+" mail id");
         }
 
         User user = new User();
@@ -47,11 +49,11 @@ public class UserService
     public SignInResponse signIn(SignInRequest signInRequest)
     {
         User user=userRepo.findByUserNameOrEmail(signInRequest.getIdentifier(), signInRequest.getIdentifier())
-                .orElseThrow(()-> new IllegalArgumentException("No such user"));
+                .orElseThrow(()-> new InvalidCredentialsException("No such user"));
 
-        if(!passwordEncoder.matches(user.getPassword(), signInRequest.getPassword()))
+        if(!passwordEncoder.matches(signInRequest.getPassword(), user.getPassword()))
         {
-            throw new IllegalArgumentException("Password does not match");
+            throw new InvalidCredentialsException("Password does not match");
         }
 
         return new SignInResponse("Successfully signed in!", user.getUserName(), user.getEmail());
