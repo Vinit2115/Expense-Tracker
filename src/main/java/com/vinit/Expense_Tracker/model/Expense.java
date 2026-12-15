@@ -1,6 +1,7 @@
 package com.vinit.Expense_Tracker.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,10 +20,10 @@ public class Expense
     @Id
     private Long id;
 
-    @NotNull
+    @NotBlank
     private String title;
 
-    @NotNull
+    @NotBlank
     private BigDecimal amount;
 
     @ManyToOne
@@ -32,14 +33,4 @@ public class Expense
     private LocalDate date;
 
     private String description;
-
-    @Override
-    public String toString()
-    {
-        return  "Title: " + title +
-                "\nAmount: " + amount +
-                "\nCategory: " + category.getName() +
-                "\nDate: " + date +
-                "\nDescription: " + description;
-    }
 }

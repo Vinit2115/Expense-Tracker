@@ -1,5 +1,8 @@
 package com.vinit.Expense_Tracker.service;
 
+import com.vinit.Expense_Tracker.dto.ExpenseRequest;
+import com.vinit.Expense_Tracker.dto.ExpenseResponse;
+import com.vinit.Expense_Tracker.exception.ExpenseNotFoundException;
 import com.vinit.Expense_Tracker.model.Expense;
 import com.vinit.Expense_Tracker.repository.ExpenseRepo;
 import lombok.RequiredArgsConstructor;
@@ -13,13 +16,19 @@ public class ExpenseService
 {
         private final ExpenseRepo expenseRepo;
 
-        public Expense addExpense(Expense expense)
+        public ExpenseResponse addExpense(ExpenseRequest expenseRequest)
         {
-            if (expense.getAmount() == null || expense.getAmount().signum() <= 0)
+            Expense expense= new Expense();
+            expense.setTitle(expenseRequest.getTitle());
+            expense.setAmount(expenseRequest.getAmount());
+            expense.setCategory(expenseRequest.getCategory());
+
+            if(expenseRequest.getDescription()!=null)
             {
-                throw new IllegalArgumentException("Expense amount must be greater than zero");
+                expense.setDescription(expenseRequest.getDescription());
             }
-            return expenseRepo.save(expense);
+            Expense savedExpense = expenseRepo.save(expense);
+            return new ExpenseResponse(expense.getId(), expense.getTitle(),expense.getAmount(), expense.getCategory().getName(), expense.getDate(), expense.getDescription());
         }
 
         public List<Expense> getAllExpenses()
@@ -29,12 +38,12 @@ public class ExpenseService
 
         public Expense getExpenseById(Long id)
         {
-            return expenseRepo.findById(id).orElseThrow(() -> new IllegalArgumentException("Expense not found with ID: "+ id));
+            return expenseRepo.findById(id).orElseThrow(() -> new ExpenseNotFoundException("Expense not found with ID: "+ id));
         }
 
         public Expense updateExpense(Long id,Expense expense)
         {
-            Expense updatedExpense= expenseRepo.findById(id).orElseThrow(()-> new IllegalArgumentException("Expense does not exist with this ID: "+id));
+            Expense updatedExpense= expenseRepo.findById(id).orElseThrow(()-> new ExpenseNotFoundException("Expense does not exist with ID: "+id));
             updatedExpense.setAmount(expense.getAmount());
             updatedExpense.setTitle(expense.getTitle());
             updatedExpense.setCategory(expense.getCategory());
@@ -45,7 +54,7 @@ public class ExpenseService
 
         public Expense customeUpdateExpense(Long id, Expense expense)
         {
-            Expense customUpdatedExpense= expenseRepo.findById(id).orElseThrow(()-> new IllegalArgumentException("No such Expense with ID: "+ id));
+            Expense customUpdatedExpense= expenseRepo.findById(id).orElseThrow(()-> new ExpenseNotFoundException("No such Expense with ID: "+ id));
             if(expense.getDescription()!=null)
             {
                customUpdatedExpense.setDescription(expense.getDescription());
@@ -73,7 +82,7 @@ public class ExpenseService
         {
             if (!expenseRepo.existsById(id))
             {
-                throw new IllegalArgumentException("Expense not found with ID: " + id);
+                throw new ExpenseNotFoundException("Expense not found with ID: " + id);
             }
             expenseRepo.deleteById(id);
         }

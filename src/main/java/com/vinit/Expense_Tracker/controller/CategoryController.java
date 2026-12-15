@@ -14,9 +14,9 @@ public class CategoryController
         private final CategoryService categoryService;
 
         public List<Category> getAllCategories()
-    {
-        return categoryService.getAllCategories();
-    }
+        {
+            return categoryService.getAllCategories();
+        }
 
         public Category addCategory(Category category)
         {

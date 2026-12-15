@@ -1,6 +1,5 @@
 package com.vinit.Expense_Tracker.dto;
 
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -13,4 +12,6 @@ public class SignInResponse
     private String userName;
 
     private String email;
+
+    private String token;
 }

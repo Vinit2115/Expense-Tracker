@@ -1,7 +1,10 @@
 package com.vinit.Expense_Tracker.controller;
 
+import com.vinit.Expense_Tracker.dto.ExpenseRequest;
+import com.vinit.Expense_Tracker.dto.ExpenseResponse;
 import com.vinit.Expense_Tracker.model.Expense;
 import com.vinit.Expense_Tracker.service.ExpenseService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,10 +20,10 @@ public class ExpenseController
     private final ExpenseService expenseService;
 
     @PostMapping("/add")
-    public ResponseEntity<Expense> addExpense(@RequestBody Expense expense)
+    public ResponseEntity<ExpenseResponse> addExpense(@Valid @RequestBody ExpenseRequest expenseRequest)
     {
-        Expense savedExpense= expenseService.addExpense(expense);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedExpense);
+        ExpenseResponse expenseResponse= expenseService.addExpense(expenseRequest);
+        return ResponseEntity.ok(expenseResponse);
     }
 
     @GetMapping
@@ -36,7 +39,7 @@ public class ExpenseController
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<Expense> updateExpense(@PathVariable Long id, @RequestBody Expense expense)
+    public ResponseEntity<Expense> updateExpense(@PathVariable Long id, @Valid @RequestBody Expense expense)
     {
         Expense updatedExpense = expenseService.updateExpense(id, expense);
         return ResponseEntity.ok(updatedExpense);
