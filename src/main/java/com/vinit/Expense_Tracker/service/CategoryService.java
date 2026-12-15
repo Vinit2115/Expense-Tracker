@@ -4,7 +4,6 @@ import com.vinit.Expense_Tracker.model.Category;
 import com.vinit.Expense_Tracker.repository.CategoryRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
