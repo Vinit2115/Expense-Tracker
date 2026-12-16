@@ -8,9 +8,9 @@ import java.util.List;
 
 public interface CategoryRepo extends JpaRepository<Category, Long>
 {
-    List<Category> findByTypeAndUserIsNullOrTypeAndUserId(CategoryType defaultType, CategoryType customType, Long userId);
+    List<Category> findByCategoryTypeAndUserIsNullOrCategoryTypeAndUserId(CategoryType defaultType, CategoryType customType, Long userId);
 
-    boolean existsByNameIgnoreCaseAndTypeAndUserIsNull(String name, CategoryType type);
+    boolean existsByNameIgnoreCaseAndCategoryTypeAndUserIsNull(String name, CategoryType type);
 
-    boolean existsByNameIgnoreCaseAndTypeAndUserId(String name, CategoryType type, Long userId);
+    boolean existsByNameIgnoreCaseAndCategoryTypeAndUserId(String name, CategoryType type, Long userId);
 }

@@ -18,7 +18,7 @@ import java.util.List;
 public class UserService
 {
     private final UserRepo userRepo;
-
+    private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
 
     public List<User> getAllUsers()
@@ -56,6 +56,8 @@ public class UserService
             throw new InvalidCredentialsException("Password does not match");
         }
 
-        return new SignInResponse("Successfully signed in!", user.getUserName(), user.getEmail());
+        String token= jwtService.generateToken(user);
+
+        return new SignInResponse("Successfully signed in!", user.getUserName(), user.getEmail(), token);
     }
 }

@@ -7,11 +7,11 @@ import lombok.Getter;
 @AllArgsConstructor
 public class SignInResponse
 {
-    private String message;
+    private final String message;
 
-    private String userName;
+    private final String userName;
 
-    private String email;
+    private final String email;
 
-    private String token;
+    private final String token;
 }

@@ -10,15 +10,15 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class ExpenseResponse
 {
-    private Long id;
+    private final Long id;
 
-    private String title;
+    private final String title;
 
-    private BigDecimal amount;
+    private final BigDecimal amount;
 
-    private String category;
+    private final String category;
 
-    private LocalDate date;
+    private final LocalDate date;
 
-    private String description;
+    private final String description;
 }

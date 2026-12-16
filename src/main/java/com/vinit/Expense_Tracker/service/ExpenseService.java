@@ -3,8 +3,12 @@ package com.vinit.Expense_Tracker.service;
 import com.vinit.Expense_Tracker.dto.ExpenseRequest;
 import com.vinit.Expense_Tracker.dto.ExpenseResponse;
 import com.vinit.Expense_Tracker.exception.ExpenseNotFoundException;
+import com.vinit.Expense_Tracker.model.Category;
 import com.vinit.Expense_Tracker.model.Expense;
+import com.vinit.Expense_Tracker.model.User;
+import com.vinit.Expense_Tracker.repository.CategoryRepo;
 import com.vinit.Expense_Tracker.repository.ExpenseRepo;
+import com.vinit.Expense_Tracker.repository.UserRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -14,22 +18,28 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ExpenseService
 {
-        private final ExpenseRepo expenseRepo;
+    private final ExpenseRepo expenseRepo;
+    private final CategoryRepo categoryRepo;
+    private final UserRepo userRepo;
 
-        public ExpenseResponse addExpense(ExpenseRequest expenseRequest)
+    public ExpenseResponse addExpense(ExpenseRequest expenseRequest, Long userId)
+    {
+        User user= userRepo.findById(userId).orElseThrow(()-> new RuntimeException("User not found"));
+
+        Expense expense= new Expense();
+        expense.setTitle(expenseRequest.getTitle());
+        expense.setAmount(expenseRequest.getAmount());
+        Category category= categoryRepo.findById(expenseRequest.getCategory_id()).orElseThrow(()->new RuntimeException("No such Category"));
+        expense.setCategory(category);
+        expense.setUser(user);
+
+        if(expenseRequest.getDescription()!=null)
         {
-            Expense expense= new Expense();
-            expense.setTitle(expenseRequest.getTitle());
-            expense.setAmount(expenseRequest.getAmount());
-            expense.setCategory(expenseRequest.getCategory());
-
-            if(expenseRequest.getDescription()!=null)
-            {
-                expense.setDescription(expenseRequest.getDescription());
-            }
-            Expense savedExpense = expenseRepo.save(expense);
-            return new ExpenseResponse(expense.getId(), expense.getTitle(),expense.getAmount(), expense.getCategory().getName(), expense.getDate(), expense.getDescription());
+            expense.setDescription(expenseRequest.getDescription());
         }
+        Expense savedExpense = expenseRepo.save(expense);
+        return new ExpenseResponse(expense.getId(), expense.getTitle(),expense.getAmount(), expense.getCategory().getName(), expense.getDate(), expense.getDescription());
+    }
 
         public List<Expense> getAllExpenses()
         {

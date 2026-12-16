@@ -1,25 +1,38 @@
 package com.vinit.Expense_Tracker.controller;
 
+import com.vinit.Expense_Tracker.dto.CategoryRequest;
+import com.vinit.Expense_Tracker.dto.CategoryResponse;
 import com.vinit.Expense_Tracker.model.Category;
 import com.vinit.Expense_Tracker.service.CategoryService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/categories")
 public class CategoryController
 {
-        private final CategoryService categoryService;
+    private final CategoryService categoryService;
 
-        public List<Category> getAllCategories()
-        {
-            return categoryService.getAllCategories();
-        }
+    @GetMapping
+    public List<CategoryResponse> getAvailableCategories(@AuthenticationPrincipal Jwt jwt)
+    {
+        Long userId= Long.parseLong(jwt.getSubject());
+        return categoryService.getAvailableCategories(userId);
+    }
 
-        public Category addCategory(Category category)
-        {
-            return categoryService.addCategory(category);
-        }
+
+    @PostMapping("/newCategory")
+    public String createCustomCategory(@Valid @RequestBody CategoryRequest categoryRequest, @AuthenticationPrincipal Jwt jwt)
+    {
+        Long userId = Long.valueOf(jwt.getSubject());
+
+        categoryService.createCustomCategory(categoryRequest, userId);
+        return "Category created successfully!";
+    }
 }
