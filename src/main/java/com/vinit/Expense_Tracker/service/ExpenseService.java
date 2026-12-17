@@ -1,9 +1,11 @@
 package com.vinit.Expense_Tracker.service;
 
+import com.vinit.Expense_Tracker.dto.ExpensePatchRequest;
 import com.vinit.Expense_Tracker.dto.ExpenseRequest;
 import com.vinit.Expense_Tracker.dto.ExpenseResponse;
 import com.vinit.Expense_Tracker.exception.ExpenseNotFoundException;
 import com.vinit.Expense_Tracker.model.Category;
+import com.vinit.Expense_Tracker.model.CategoryType;
 import com.vinit.Expense_Tracker.model.Expense;
 import com.vinit.Expense_Tracker.model.User;
 import com.vinit.Expense_Tracker.repository.CategoryRepo;
@@ -12,6 +14,7 @@ import com.vinit.Expense_Tracker.repository.UserRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -31,69 +34,114 @@ public class ExpenseService
         expense.setAmount(expenseRequest.getAmount());
         Category category= categoryRepo.findById(expenseRequest.getCategory_id()).orElseThrow(()->new RuntimeException("No such Category"));
         expense.setCategory(category);
+        expense.setDate(LocalDate.now());
         expense.setUser(user);
 
         if(expenseRequest.getDescription()!=null)
         {
             expense.setDescription(expenseRequest.getDescription());
         }
-        Expense savedExpense = expenseRepo.save(expense);
+        expenseRepo.save(expense);
         return new ExpenseResponse(expense.getId(), expense.getTitle(),expense.getAmount(), expense.getCategory().getName(), expense.getDate(), expense.getDescription());
     }
 
-        public List<Expense> getAllExpenses()
+    public List<ExpenseResponse> getAllExpenses(Long userId)
+    {
+        List<Expense> expenses=expenseRepo.findAllByUser_Id(userId);
+
+        return expenses.stream().
+                map(expense-> new ExpenseResponse(
+                        expense.getId(),
+                        expense.getTitle(),
+                        expense.getAmount(),
+                        expense.getCategory().getName(),
+                        expense.getDate(),
+                        expense.getDescription()
+                )).toList();
+    }
+
+    public ExpenseResponse getExpenseById(Long id, Long userId)
+    {
+        Expense expense = expenseRepo.findByIdAndUser_Id(id, userId).
+                orElseThrow(() -> new ExpenseNotFoundException("Expense not found with ID: "+ id));
+
+        return new ExpenseResponse(
+                        expense.getId(),
+                        expense.getTitle(),
+                        expense.getAmount(),
+                        expense.getCategory().getName(),
+                        expense.getDate(),
+                        expense.getDescription());
+    }
+
+    public ExpenseResponse updateExpense(Long id,Long userId, ExpenseRequest expenseRequest)
+    {
+        Expense updatedExpense= expenseRepo.findByIdAndUser_Id(id, userId).orElseThrow(()-> new ExpenseNotFoundException("Expense does not exist with ID: "+id));
+        updatedExpense.setAmount(expenseRequest.getAmount());
+        updatedExpense.setTitle(expenseRequest.getTitle());
+        Category category = categoryRepo.findAvailableCategory(updatedExpense.getId(),
+                CategoryType.DEFAULT,
+                CategoryType.DEFAULT,
+                userId).orElseThrow(()->new RuntimeException("No such category"));
+        updatedExpense.setCategory(category);
+        updatedExpense.setDescription(expenseRequest.getDescription());
+        updatedExpense.setDate(expenseRequest.getDate());
+        Expense expense = expenseRepo.save(updatedExpense);
+
+        return new ExpenseResponse(
+                expense.getId(),
+                expense.getTitle(),
+                expense.getAmount(),
+                expense.getCategory().getName(),
+                expense.getDate(),
+                expense.getDescription());
+    }
+
+    public ExpenseResponse customUpdateExpense(Long id, Long userId, ExpensePatchRequest expensePatchRequest)
+    {
+        Expense customUpdatedExpense= expenseRepo.findByIdAndUser_Id(id, userId).orElseThrow(()-> new ExpenseNotFoundException("No such Expense with ID: "+ id));
+
+        if(expensePatchRequest.getDescription()!=null)
         {
-            return expenseRepo.findAll();
+            customUpdatedExpense.setDescription(expensePatchRequest.getDescription());
+        }
+        if(expensePatchRequest.getTitle()!=null)
+        {
+            customUpdatedExpense.setTitle(expensePatchRequest.getTitle());
+        }
+        if(expensePatchRequest.getAmount()!=null)
+        {
+            customUpdatedExpense.setAmount(expensePatchRequest.getAmount());
+        }
+        if(expensePatchRequest.getDate()!=null)
+        {
+            customUpdatedExpense.setDate(expensePatchRequest.getDate());
+        }
+        if(expensePatchRequest.getCategory_id()!=null)
+        {
+            Category category = categoryRepo.findAvailableCategory(
+                    expensePatchRequest.getCategory_id(),
+                    CategoryType.DEFAULT, CategoryType.CUSTOM,
+                    userId).orElseThrow(()-> new RuntimeException("No such category"));
+
+            customUpdatedExpense.setCategory(category);
         }
 
-        public Expense getExpenseById(Long id)
-        {
-            return expenseRepo.findById(id).orElseThrow(() -> new ExpenseNotFoundException("Expense not found with ID: "+ id));
-        }
+        Expense expense=expenseRepo.save(customUpdatedExpense);
 
-        public Expense updateExpense(Long id,Expense expense)
-        {
-            Expense updatedExpense= expenseRepo.findById(id).orElseThrow(()-> new ExpenseNotFoundException("Expense does not exist with ID: "+id));
-            updatedExpense.setAmount(expense.getAmount());
-            updatedExpense.setTitle(expense.getTitle());
-            updatedExpense.setCategory(expense.getCategory());
-            updatedExpense.setDescription(expense.getDescription());
-            updatedExpense.setDate(expense.getDate());
-            return expenseRepo.save(updatedExpense);
-        }
+        return new ExpenseResponse(
+                expense.getId(),
+                expense.getTitle(),
+                expense.getAmount(),
+                expense.getCategory().getName(),
+                expense.getDate(),
+                expense.getDescription());
+    }
 
-        public Expense customeUpdateExpense(Long id, Expense expense)
-        {
-            Expense customUpdatedExpense= expenseRepo.findById(id).orElseThrow(()-> new ExpenseNotFoundException("No such Expense with ID: "+ id));
-            if(expense.getDescription()!=null)
-            {
-               customUpdatedExpense.setDescription(expense.getDescription());
-            }
-            if(expense.getTitle()!=null)
-            {
-                customUpdatedExpense.setTitle(expense.getTitle());
-            }
-            if(expense.getAmount()!=null)
-            {
-                customUpdatedExpense.setAmount(expense.getAmount());
-            }
-            if(expense.getDate()!=null)
-            {
-                customUpdatedExpense.setDate(expense.getDate());
-            }
-            if(expense.getCategory()!=null)
-            {
-                customUpdatedExpense.setCategory(expense.getCategory());
-            }
-            return expenseRepo.save(customUpdatedExpense);
-        }
+    public void deleteExpense(Long id, Long userId)
+    {
+        Expense expense=expenseRepo.findByIdAndUser_Id(id, userId).orElseThrow(()-> new ExpenseNotFoundException("No such expense found with ID: "+ id));
 
-        public void deleteExpense(Long id)
-        {
-            if (!expenseRepo.existsById(id))
-            {
-                throw new ExpenseNotFoundException("Expense not found with ID: " + id);
-            }
-            expenseRepo.deleteById(id);
-        }
+        expenseRepo.delete(expense);
+    }
 }

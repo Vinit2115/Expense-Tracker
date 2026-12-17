@@ -11,4 +11,6 @@ public interface ExpenseRepo extends JpaRepository<Expense, Long>
     List<Expense> findAllByUser_Id(Long userId);
 
     Optional<Expense> findByIdAndUser_Id(Long expenseId, Long userId);
+
+    Boolean existsByIdAndUser_Id(Long expenseId, Long userId);
 }

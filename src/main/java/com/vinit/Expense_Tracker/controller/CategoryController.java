@@ -31,7 +31,6 @@ public class CategoryController
     public String createCustomCategory(@Valid @RequestBody CategoryRequest categoryRequest, @AuthenticationPrincipal Jwt jwt)
     {
         Long userId = Long.valueOf(jwt.getSubject());
-
         categoryService.createCustomCategory(categoryRequest, userId);
         return "Category created successfully!";
     }
