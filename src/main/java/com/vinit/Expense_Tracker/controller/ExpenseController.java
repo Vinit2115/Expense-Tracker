@@ -45,19 +45,11 @@ public class ExpenseController
         return ResponseEntity.ok(expenseResponse);
     }
 
-    @PutMapping("/update/{id}")
-    public ResponseEntity<ExpenseResponse> updateExpense(@PathVariable Long id, @Valid @RequestBody ExpenseRequest expenseRequest, @AuthenticationPrincipal Jwt jwt)
+    @PatchMapping("/update/{id}")
+    public ResponseEntity<ExpenseResponse> updateExpense(@PathVariable Long id, @RequestBody ExpensePatchRequest expensePatchRequest, @AuthenticationPrincipal Jwt jwt)
     {
         Long userId= Long.valueOf(jwt.getSubject());
-        ExpenseResponse updatedExpenseResponse = expenseService.updateExpense(id, userId, expenseRequest);
-        return ResponseEntity.ok(updatedExpenseResponse);
-    }
-
-    @PatchMapping("/specific_update/{id}")
-    public ResponseEntity<ExpenseResponse> customUpdateExpense(@PathVariable Long id, @RequestBody ExpensePatchRequest expensePatchRequest, @AuthenticationPrincipal Jwt jwt)
-    {
-        Long userId= Long.valueOf(jwt.getSubject());
-        ExpenseResponse customUpdatedExpense =expenseService.customUpdateExpense(id, userId, expensePatchRequest);
+        ExpenseResponse customUpdatedExpense =expenseService.updateExpense(id, userId, expensePatchRequest);
         return ResponseEntity.ok(customUpdatedExpense);
     }
 

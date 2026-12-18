@@ -49,11 +49,11 @@ public class UserService
     public SignInResponse signIn(SignInRequest signInRequest)
     {
         User user=userRepo.findByUserNameOrEmail(signInRequest.getIdentifier(), signInRequest.getIdentifier())
-                .orElseThrow(()-> new InvalidCredentialsException("No such user"));
+                .orElseThrow(()-> new InvalidCredentialsException("Invalid username/email or password"));
 
         if(!passwordEncoder.matches(signInRequest.getPassword(), user.getPassword()))
         {
-            throw new InvalidCredentialsException("Password does not match");
+            throw new InvalidCredentialsException("Invalid username/email or password");
         }
 
         String token= jwtService.generateToken(user);

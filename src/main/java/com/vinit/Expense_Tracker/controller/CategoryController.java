@@ -34,4 +34,20 @@ public class CategoryController
         categoryService.createCustomCategory(categoryRequest, userId);
         return "Category created successfully!";
     }
+
+    @PatchMapping("/changeName/{id}")
+    public String updateCategoryName(@Valid @RequestBody CategoryRequest categoryRequest, @PathVariable Long id, @AuthenticationPrincipal Jwt jwt)
+    {
+        Long userId = Long.valueOf(jwt.getSubject());
+        categoryService.updateCategoryName(id, userId, categoryRequest);
+        return "Name updated successfully";
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public String deleteCustomCategory(@PathVariable Long id,@AuthenticationPrincipal Jwt jwt)
+    {
+        Long userId = Long.valueOf(jwt.getSubject());
+        categoryService.deleteCustomCategory(id, userId);
+        return "Deleted Successfully";
+    }
 }

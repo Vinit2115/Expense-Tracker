@@ -26,4 +26,6 @@ public interface CategoryRepo extends JpaRepository<Category, Long>
             @Param("customType") CategoryType customType,
             @Param("userId") Long userId
     );
+
+    Optional<Category> findByIdAndUser_Id(Long Id, Long userId);
 }
