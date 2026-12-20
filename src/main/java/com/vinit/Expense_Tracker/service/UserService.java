@@ -30,12 +30,12 @@ public class UserService
     {
         if(userRepo.existsByUserName(signUpRequest.getUserName()))
         {
-            throw new UserAlreadyExistsException("User already exists!");
+            throw new UserAlreadyExistsException("User already exists with this email or username!");
         }
 
         if(userRepo.existsByEmail(signUpRequest.getEmail()))
         {
-            throw new UserAlreadyExistsException("User already exists with "+ signUpRequest.getEmail()+" mail id");
+            throw new UserAlreadyExistsException("User already exists with this email or username!");
         }
 
         User user = new User();

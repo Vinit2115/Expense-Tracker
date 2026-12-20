@@ -2,7 +2,7 @@ package com.vinit.Expense_Tracker.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -19,6 +19,7 @@ public class Category
 
     @NotBlank
     @Column(nullable = false)
+    @Size(max = 20, message = "Title cannot exceed 2 0 characters")
     private String name;
 
     @Enumerated(EnumType.STRING)

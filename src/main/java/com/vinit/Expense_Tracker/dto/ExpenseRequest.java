@@ -1,8 +1,6 @@
 package com.vinit.Expense_Tracker.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,6 +12,7 @@ import java.time.LocalDate;
 public class ExpenseRequest
 {
     @NotBlank
+    @Size(max = 30, message = "Title cannot exceed 30 characters")
     private String title;
 
     @NotNull(message = "Amount is required!")
@@ -24,7 +23,9 @@ public class ExpenseRequest
     @Positive(message = "Category id cannot be negative or 0!")
     private Long category_id;
 
+    @PastOrPresent(message = "Expense date cannot be in the future")
     private LocalDate date;
 
+    @Size(max = 250, message = "Description cannot exceed contain 250 characters")
     private String description;
 }

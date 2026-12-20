@@ -5,6 +5,7 @@ import com.vinit.Expense_Tracker.dto.ExpenseRequest;
 import com.vinit.Expense_Tracker.dto.ExpenseResponse;
 import com.vinit.Expense_Tracker.exception.CategoryNotFoundException;
 import com.vinit.Expense_Tracker.exception.ExpenseNotFoundException;
+import com.vinit.Expense_Tracker.exception.InvalidExpenseException;
 import com.vinit.Expense_Tracker.exception.UserNotFoundException;
 import com.vinit.Expense_Tracker.model.Category;
 import com.vinit.Expense_Tracker.model.CategoryType;
@@ -34,7 +35,7 @@ public class ExpenseService
         Expense expense= new Expense();
         expense.setTitle(expenseRequest.getTitle());
         expense.setAmount(expenseRequest.getAmount());
-        Category category= categoryRepo.findById(expenseRequest.getCategory_id()).orElseThrow(()->new CategoryNotFoundException("No such Category"));
+        Category category= categoryRepo.findAvailableCategory(expenseRequest.getCategory_id(), CategoryType.DEFAULT, CategoryType.CUSTOM, userId).orElseThrow(()->new CategoryNotFoundException("No such Category"));
         expense.setCategory(category);
         expense.setDate(LocalDate.now());
         expense.setUser(user);
@@ -84,18 +85,26 @@ public class ExpenseService
         {
             updatedExpense.setDescription(expensePatchRequest.getDescription());
         }
+
         if(expensePatchRequest.getTitle()!=null)
         {
+            if(expensePatchRequest.getTitle().isBlank())
+            {
+                throw new InvalidExpenseException("Title cannot be blank");
+            }
             updatedExpense.setTitle(expensePatchRequest.getTitle());
         }
+
         if(expensePatchRequest.getAmount()!=null)
         {
             updatedExpense.setAmount(expensePatchRequest.getAmount());
         }
+
         if(expensePatchRequest.getDate()!=null)
         {
             updatedExpense.setDate(expensePatchRequest.getDate());
         }
+
         if(expensePatchRequest.getCategory_id()!=null)
         {
             Category category = categoryRepo.findAvailableCategory(

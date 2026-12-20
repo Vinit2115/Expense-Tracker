@@ -46,7 +46,7 @@ public class ExpenseController
     }
 
     @PatchMapping("/update/{id}")
-    public ResponseEntity<ExpenseResponse> updateExpense(@PathVariable Long id, @RequestBody ExpensePatchRequest expensePatchRequest, @AuthenticationPrincipal Jwt jwt)
+    public ResponseEntity<ExpenseResponse> updateExpense(@PathVariable Long id, @Valid @RequestBody ExpensePatchRequest expensePatchRequest, @AuthenticationPrincipal Jwt jwt)
     {
         Long userId= Long.valueOf(jwt.getSubject());
         ExpenseResponse customUpdatedExpense =expenseService.updateExpense(id, userId, expensePatchRequest);
