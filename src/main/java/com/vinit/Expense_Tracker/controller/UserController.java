@@ -8,6 +8,8 @@ import com.vinit.Expense_Tracker.model.User;
 import com.vinit.Expense_Tracker.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -36,6 +38,14 @@ public class UserController
         public ResponseEntity<SignInResponse> signIn(@Valid @RequestBody SignInRequest signInRequest)
         {
                 SignInResponse signInResponse = userService.signIn(signInRequest);
-                return ResponseEntity.ok(signInResponse);
+
+                ResponseCookie cookie = ResponseCookie.from("access_token", signInResponse.getToken()).
+                        httpOnly(true).
+                        secure(false).
+                        sameSite("Strict").
+                        path("/").
+                        build();
+
+                return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(signInResponse);
         }
 }

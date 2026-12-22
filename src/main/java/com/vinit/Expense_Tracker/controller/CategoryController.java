@@ -2,7 +2,6 @@ package com.vinit.Expense_Tracker.controller;
 
 import com.vinit.Expense_Tracker.dto.CategoryRequest;
 import com.vinit.Expense_Tracker.dto.CategoryResponse;
-import com.vinit.Expense_Tracker.model.Category;
 import com.vinit.Expense_Tracker.service.CategoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
